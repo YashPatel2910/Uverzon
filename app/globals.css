@@ -1,0 +1,338 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =========================================================================
+   Minimal editorial theme — white canvas, near-black ink, one bold accent.
+   Tokens live as CSS variables so the whole site shifts from here.
+   ========================================================================= */
+:root {
+  /* Warm sand + green palette.
+     --ink doubles as heading text AND the dark panel/button background, so it's
+     a deep green-espresso that reads as near-black on cream but unifies the
+     buttons, footer, and CTA panels with the green accent. */
+  --bg: #f3ecdd; /* deeper warm cream canvas */
+  --bg-soft: #ece2cf; /* deeper band for alternating sections */
+  --card: #fbf8f1; /* near-white card surface, pops off the cream */
+  --ink: #14271f; /* deep green-espresso — text + dark panels */
+  --ink-2: #4d4a42; /* secondary text (warm gray) */
+  --ink-3: #8a8579; /* muted / captions */
+  --line: #e2d8c4; /* hairline borders (warm) */
+  --line-strong: #d2c6ad;
+  --accent: #065f46; /* deep emerald */
+  --accent-2: #047857; /* brighter emerald for links/hover */
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply font-sans antialiased;
+    background: var(--bg);
+    color: var(--ink-2);
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  ::-webkit-scrollbar {
+    width: 12px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 99px;
+    border: 3px solid var(--bg);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--ink-3);
+  }
+}
+
+@layer components {
+  /* ---------- Typography ---------- */
+  .h-display {
+    @apply font-display font-bold tracking-tight;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    /* prevent long words (e.g. "opportunity") from overflowing tiny screens */
+    overflow-wrap: break-word;
+    word-break: break-word;
+    hyphens: auto;
+  }
+
+  /* Kept for backwards-compat: now renders as solid accent ink, no gradient */
+  .text-gradient {
+    color: var(--accent-2);
+  }
+
+  .text-ink {
+    color: var(--ink);
+  }
+  .text-ink-2 {
+    color: var(--ink-2);
+  }
+  .text-ink-3 {
+    color: var(--ink-3);
+  }
+
+  /* Eyebrow: plain editorial label with a short leading rule */
+  .eyebrow {
+    @apply inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em];
+    color: var(--accent-2);
+  }
+  .eyebrow::before {
+    content: "";
+    width: 1.75rem;
+    height: 1px;
+    background: var(--accent-2);
+  }
+
+  /* ---------- Buttons (squared, editorial) ---------- */
+  .btn {
+    @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-lg px-7 text-sm font-semibold transition-all duration-200 active:scale-[0.98];
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    background: var(--accent);
+  }
+
+  .btn-ghost {
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+    background: transparent;
+  }
+  .btn-ghost:hover {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: #fff;
+  }
+
+  /* light button used on dark panels (e.g. footer/cta) */
+  .btn-light {
+    background: #fff;
+    color: var(--ink);
+  }
+  .btn-light:hover {
+    background: var(--bg-soft);
+  }
+
+  /* ---------- Surfaces ---------- */
+  .card {
+    @apply rounded-2xl p-6 transition-all duration-200 sm:p-8;
+    background: var(--card);
+    border: 1px solid var(--line);
+    /* soft resting depth so cards float above the cream */
+    box-shadow: 0 1px 2px rgba(20, 39, 31, 0.04),
+      0 10px 24px -16px rgba(20, 39, 31, 0.18);
+  }
+
+  .card-hover {
+    @apply hover:-translate-y-1;
+  }
+  .card-hover:hover {
+    border-color: var(--line-strong);
+    box-shadow: 0 1px 2px rgba(20, 39, 31, 0.05),
+      0 26px 50px -22px rgba(20, 39, 31, 0.32);
+  }
+
+  /* ---------- 3D tilt ---------- */
+  /* Applied by the <Tilt> wrapper: establishes the perspective scene. */
+  .tilt-scene {
+    perspective: 900px;
+  }
+  /* The element that actually rotates. JS sets --rx/--ry/--tz custom props. */
+  .tilt-card {
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+      translateZ(var(--tz, 0px));
+    transform-style: preserve-3d;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.25s ease;
+    will-change: transform;
+  }
+  .tilt-card:hover {
+    box-shadow: 0 2px 4px rgba(20, 39, 31, 0.06),
+      0 34px 60px -24px rgba(20, 39, 31, 0.38);
+  }
+  /* Children can be pushed forward in 3D space for a layered pop. */
+  .tilt-pop {
+    transform: translateZ(40px);
+    transform-style: preserve-3d;
+  }
+  .tilt-sheen {
+    opacity: var(--glare-o, 0);
+    transition: opacity 0.25s ease;
+    background: radial-gradient(
+      500px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 255, 255, 0.55),
+      transparent 45%
+    );
+  }
+
+  /* On touch devices the tilt never fires, so calm the resting depth and skip
+     the 3D scene cost for cleaner, lighter cards. */
+  @media (hover: none), (pointer: coarse) {
+    .tilt-scene {
+      perspective: none;
+    }
+    .tilt-card {
+      transform: none !important;
+      transition: box-shadow 0.2s ease;
+    }
+    .tilt-pop {
+      transform: none;
+    }
+    .card {
+      box-shadow: 0 1px 2px rgba(20, 39, 31, 0.04),
+        0 6px 16px -12px rgba(20, 39, 31, 0.16);
+    }
+  }
+
+  .glass {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+  }
+
+  /* Backwards-compat: no gradient ring anymore, just a crisp border */
+  .gradient-border {
+    border: 1px solid var(--line-strong);
+  }
+
+  /* ---------- Section shell ---------- */
+  .section {
+    @apply relative py-14 sm:py-24 lg:py-28;
+  }
+
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8;
+  }
+
+  .hairline {
+    border-top: 1px solid var(--line);
+  }
+
+  /* Decorative glow blob is now a no-op (kept so existing markup is harmless) */
+  .glow-blob {
+    display: none !important;
+  }
+
+  /* Soft off-white band */
+  .band-soft {
+    background: var(--bg-soft);
+  }
+}
+
+@layer utilities {
+  .mask-fade-x {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 8%,
+      #000 92%,
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 8%,
+      #000 92%,
+      transparent
+    );
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Subtle hairline grid for hero backdrops, very faint on white */
+  .bg-editorial-grid {
+    background-image: linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  }
+}
+
+/* =========================================================================
+   Full-screen scroll-snap panels (desktop only). On mobile everything
+   relaxes to normal document flow so content never gets clipped.
+   ========================================================================= */
+@media (min-width: 1024px) {
+  /* The viewport (html) is the scroll container, so snap-type lives here.
+     Only the home page renders .snap-panel children, so other routes are
+     unaffected (no snap targets = normal scrolling). */
+  html:has(.snap-root) {
+    scroll-snap-type: y proximity;
+  }
+
+  .snap-panel {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* Hero panel: let the section's own top padding (which clears the fixed
+     navbar) position the content, instead of vertical centering. */
+  .snap-panel--top {
+    justify-content: flex-start;
+  }
+
+  /* A panel that holds two stacked sections splits the screen between them.
+     Children grow to share the height but can exceed their share if content
+     is tall (min-height share, not a hard cap) so nothing gets clipped. */
+  .snap-panel--split {
+    justify-content: center;
+    gap: 0;
+  }
+  .snap-panel--split > * {
+    flex: 1 1 auto;
+    min-height: 50vh;
+    min-height: 50svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* Trim the default heavy section padding inside panels — the flex centering
+     already provides breathing room, so we avoid double spacing. */
+  .snap-panel > .section,
+  .snap-panel--split > * > .section,
+  .snap-panel--split > .section {
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
+    width: 100%;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
